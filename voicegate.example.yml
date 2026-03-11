@@ -1,0 +1,78 @@
+# VoiceGate Configuration
+# Copy to ./voicegate.yml and fill in your API keys
+
+port: 3000
+# publicUrl: https://your-domain.ngrok.io  # Needed for Twilio webhooks
+
+# ── Speech-to-Text ────────────────────────────────────
+stt:
+  provider: deepgram       # deepgram | whisper
+  apiKey: ${DEEPGRAM_API_KEY}
+  model: nova-2
+  language: en
+  endpointingMs: 300       # Silence detection threshold
+
+# ── Text-to-Speech ────────────────────────────────────
+tts:
+  provider: elevenlabs     # elevenlabs | openai
+  apiKey: ${ELEVENLABS_API_KEY}
+  voice:
+    voiceId: EXAVITQu4vr4xnSDxMaL   # ElevenLabs "Sarah"
+    model: eleven_turbo_v2_5
+    speed: 1.0
+    outputFormat: mp3
+
+# ── Agent Adapters ────────────────────────────────────
+# Define as many agents as you want. Each gets a name and config.
+agents:
+  # Claude (Anthropic)
+  claude:
+    type: claude
+    apiKey: ${ANTHROPIC_API_KEY}
+    model: claude-sonnet-4-20250514
+    maxTokens: 1024
+    systemPrompt: |
+      You are a helpful voice assistant. Keep responses concise
+      and conversational. The user is listening, not reading.
+
+  # OpenAI GPT
+  # gpt:
+  #   type: openai
+  #   apiKey: ${OPENAI_API_KEY}
+  #   model: gpt-4o
+  #   maxTokens: 1024
+
+  # Any HTTP endpoint (OpenClaw, LangServe, custom API, etc.)
+  # my-agent:
+  #   type: http
+  #   url: http://localhost:8080/chat
+  #   headers:
+  #     Authorization: "Bearer ${MY_AGENT_TOKEN}"
+  #   responsePath: response.text    # dot-path to extract text from JSON
+
+  # Local CLI agent (reads stdin, writes stdout)
+  # local-bot:
+  #   type: stdio
+  #   command: python
+  #   args: [my_agent.py]
+  #   cwd: /path/to/agent
+
+# Which agent to use when none is specified
+defaultAgent: claude
+
+# ── Transport Config ──────────────────────────────────
+transports:
+  twilio:
+    accountSid: ${TWILIO_ACCOUNT_SID}
+    authToken: ${TWILIO_AUTH_TOKEN}
+    # phoneNumber: "+1234567890"
+  websocket:
+    path: /ws
+  webrtc:
+    stunServers:
+      - stun:stun.l.google.com:19302
+
+# ── Session Config ────────────────────────────────────
+session:
+  maxIdleMs: 600000       # 10 minutes
+  maxTurns: 50
